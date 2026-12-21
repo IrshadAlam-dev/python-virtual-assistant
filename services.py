@@ -23,6 +23,7 @@ class Task:
     created_at: str = ""
     due_at: str = ""
     priority: str = "normal"
+    notified: bool = False
 
 
 @dataclass
@@ -103,6 +104,20 @@ class TaskStore:
 
     def list(self) -> list[Task]:
         return self._read()
+
+    def due(self, now: datetime | None = None) -> list[Task]:
+        now = now or datetime.now()
+        tasks = self._read()
+        due = [
+            task for task in tasks
+            if not task.done and not task.notified and task.due_at
+            and datetime.fromisoformat(task.due_at) <= now
+        ]
+        for task in due:
+            task.notified = True
+        if due:
+            self._write(tasks)
+        return due
 
     def complete(self, number: int) -> Task | None:
         tasks = self._read()
@@ -477,10 +492,11 @@ class ReminderStore:
 class ReminderService:
     """Checks persistent reminders and calendar alerts while the app runs."""
 
-    def __init__(self, store: ReminderStore, callback: Callable[[str], None], calendar: CalendarStore | None = None) -> None:
+    def __init__(self, store: ReminderStore, callback: Callable[[str], None], calendar: CalendarStore | None = None, tasks: TaskStore | None = None) -> None:
         self.store = store
         self.callback = callback
         self.calendar = calendar
+        self.tasks = tasks
         self._thread: threading.Thread | None = None
 
     def schedule(self, minutes: int, message: str) -> datetime:
@@ -494,6 +510,11 @@ class ReminderService:
 
         def check_loop() -> None:
             while True:
+                if self.tasks:
+                    for task in self.tasks.due():
+                        message = f"Task due: {task.title}"
+                        self.callback(message)
+                        self._notify_macos(message)
                 for reminder in self.store.due():
                     self.callback(f"Reminder: {reminder.message}")
                     self._notify_macos(reminder.message)

@@ -54,7 +54,7 @@ class VirtualAssistant:
         self.settings_store = SettingsStore(Path("data/settings.json"))
         self.calendar = CalendarStore(Path("data/events.json"))
         self.web = WebService()
-        self.reminders = ReminderService(self.reminder_store, self.respond, self.calendar)
+        self.reminders = ReminderService(self.reminder_store, self.respond, self.calendar, self.tasks)
         self.voice_enabled = False
         self.speaker = self._build_speaker()
 

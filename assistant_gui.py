@@ -21,7 +21,7 @@ class AssistantDashboard(tk.Tk):
         self.settings = SettingsStore(Path("data/settings.json"))
         self.calendar = CalendarStore(Path("data/events.json"))
         self.web = WebService()
-        self.reminder_service = ReminderService(self.reminders, self._notify_reminder, self.calendar)
+        self.reminder_service = ReminderService(self.reminders, self._notify_reminder, self.calendar, self.tasks)
         self._configure_theme()
         self._build()
         self.refresh()

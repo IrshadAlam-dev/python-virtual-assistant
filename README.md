@@ -7,7 +7,7 @@ A command-line Python based virtual assistant. It supports typed commands out of
 - Current weather for any city (via the public `wttr.in` endpoint)
 - Top news headlines from Google News RSS feeds
 - Wikipedia summaries and browser web searches
-- Task creation, priorities, due dates, completion, and removal persisted in `data/tasks.json`
+- Task creation, priorities, due dates, completion, removal, and one-time due alerts persisted in `data/tasks.json`
 - Persistent notes and reminders stored locally in `data/`
 - Add, edit, and delete pending reminders from the dashboard or command line
 - Recurring reminders on a daily, weekly, or weekday schedule
