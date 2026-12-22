@@ -7,7 +7,7 @@ A command-line Python based virtual assistant. It supports typed commands out of
 - Current weather for any city (via the public `wttr.in` endpoint)
 - Top news headlines from Google News RSS feeds
 - Wikipedia summaries and browser web searches
-- Task creation, priorities, due dates, completion, removal, and one-time due alerts persisted in `data/tasks.json`
+- Task creation, editing, priorities, due dates, completion, removal, and one-time due alerts persisted in `data/tasks.json`
 - Persistent notes and reminders stored locally in `data/`
 - Add, edit, and delete pending reminders from the dashboard or command line
 - Recurring reminders on a daily, weekly, or weekday schedule
@@ -62,6 +62,7 @@ search Python virtual environments
 tell me about Ada Lovelace
 add task Submit project report
 add task high priority Submit project report by 2026-10-15 17:00
+edit task 1 high priority Submit final project report by 2026-10-16 17:00
 add task Call the mentor by tomorrow at 9 AM
 tasks
 complete task 1

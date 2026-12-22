@@ -86,13 +86,13 @@ class AssistantDashboard(tk.Tk):
         self.task_due.grid(row=3, column=0, sticky="ew")
         self.task_due.insert(0, "YYYY-MM-DD HH:MM")
         self.task_due.bind("<FocusIn>", self._clear_due_placeholder)
-        self.priority = ttk.Combobox(task_frame, values=("high", "normal", "low"), state="readonly")
+        self.priority = ttk.Combobox(task_frame, values=("high", "medium", "normal", "low"), state="readonly")
         self.priority.set("normal")
         self.priority.grid(row=4, column=0, sticky="ew", pady=(6, 0))
         ttk.Button(task_frame, text="+  Add task", command=self.add_task, style="Primary.TButton").grid(row=5, column=0, sticky="ew", pady=(10, 14))
         self.task_list = tk.Listbox(task_frame, height=9, activestyle="none", borderwidth=0, highlightthickness=1, highlightbackground="#e5e7eb", selectbackground="#dbeafe", selectforeground="#1e3a8a", background="#f9fafb", foreground="#1f2937", font=("Helvetica", 11))
         self.task_list.grid(row=6, column=0, sticky="nsew")
-        self.task_list.bind("<<ListboxSelect>>", self._update_action_states)
+        self.task_list.bind("<<ListboxSelect>>", self._select_task)
         task_actions = ttk.Frame(task_frame, style="Card.TLabelframe")
         task_actions.grid(row=7, column=0, sticky="ew", pady=(10, 0))
         task_actions.columnconfigure(0, weight=1)
@@ -101,6 +101,8 @@ class AssistantDashboard(tk.Tk):
         self.complete_button.grid(row=0, column=0, sticky="ew", padx=(0, 5))
         self.delete_task_button = ttk.Button(task_actions, text="Delete", command=self.delete_task, style="Danger.TButton", state="disabled")
         self.delete_task_button.grid(row=0, column=1, sticky="ew", padx=(5, 0))
+        self.update_task_button = ttk.Button(task_frame, text="Update selected", command=self.update_task, style="Secondary.TButton", state="disabled")
+        self.update_task_button.grid(row=8, column=0, sticky="ew", pady=(6, 0))
 
         note_frame = ttk.LabelFrame(shell, text="Notes", padding=16, style="Card.TLabelframe")
         note_frame.grid(row=2, column=1, sticky="nsew", padx=(8, 0), pady=(0, 16))
@@ -210,6 +212,41 @@ class AssistantDashboard(tk.Tk):
         if selected:
             self.tasks.complete(selected[0] + 1)
             self.refresh()
+
+    def _select_task(self, _event=None) -> None:
+        selected = self.task_list.curselection()
+        if selected:
+            task = self.tasks.list()[selected[0]]
+            self.task_title.delete(0, tk.END)
+            self.task_title.insert(0, task.title)
+            self.task_due.delete(0, tk.END)
+            self.task_due.insert(0, datetime.fromisoformat(task.due_at).strftime("%Y-%m-%d %H:%M") if task.due_at else "YYYY-MM-DD HH:MM")
+            self.priority.set(task.priority)
+        self._update_action_states()
+
+    def update_task(self) -> None:
+        selected = self.task_list.curselection()
+        if not selected:
+            return
+        title = self.task_title.get().strip()
+        due = self.task_due.get().strip()
+        if not title:
+            messagebox.showerror("Task", "Enter a task title.")
+            return
+        if due == "YYYY-MM-DD HH:MM":
+            due = ""
+        elif due:
+            try:
+                due = datetime.strptime(due, "%Y-%m-%d %H:%M").isoformat(timespec="minutes")
+            except ValueError:
+                messagebox.showerror("Task", "Use YYYY-MM-DD HH:MM for the due date.")
+                return
+        self.tasks.update(selected[0] + 1, title, due, self.priority.get())
+        self.task_title.delete(0, tk.END)
+        self.task_due.delete(0, tk.END)
+        self.task_due.insert(0, "YYYY-MM-DD HH:MM")
+        self.priority.set("normal")
+        self.refresh()
 
     def delete_task(self) -> None:
         selected = self.task_list.curselection()
@@ -383,6 +420,7 @@ class AssistantDashboard(tk.Tk):
         repeat_state = "normal" if selected_reminder and selected_reminder.recurrence else "disabled"
         self.complete_button.config(state=task_state)
         self.delete_task_button.config(state=task_state)
+        self.update_task_button.config(state=task_state)
         self.delete_note_button.config(state=note_state)
         self.delete_event_button.config(state=event_state)
         self.update_event_button.config(state=event_state)

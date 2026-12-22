@@ -71,7 +71,7 @@ class TaskStore:
         try:
             records = json.loads(self.path.read_text(encoding="utf-8"))
             tasks = [Task(**record) for record in records]
-            priority_order = {"high": 0, "normal": 1, "low": 2}
+            priority_order = {"high": 0, "medium": 1, "normal": 2, "low": 3}
             return sorted(
                 tasks,
                 key=lambda task: (
@@ -126,6 +126,21 @@ class TaskStore:
         tasks[number - 1].done = True
         self._write(tasks)
         return tasks[number - 1]
+
+    def update(self, number: int, title: str, due_at: str | None = None, priority: str | None = None) -> Task | None:
+        tasks = self._read()
+        if not 1 <= number <= len(tasks) or not title.strip():
+            return None
+        task = tasks[number - 1]
+        if due_at is not None and task.due_at != due_at:
+            task.notified = False
+        task.title = title.strip()
+        if due_at is not None:
+            task.due_at = due_at
+        if priority is not None:
+            task.priority = priority
+        self._write(tasks)
+        return task
 
     def delete(self, number: int) -> Task | None:
         tasks = self._read()

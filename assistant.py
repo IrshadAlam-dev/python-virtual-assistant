@@ -16,6 +16,7 @@ HELP = """Commands:
   tell me about <topic>             Read a Wikipedia summary
   add task <title> [by YYYY-MM-DD HH:MM]  Save a task with an optional due date
   tasks                             List saved tasks
+  edit task <number> [high/medium/low priority] <title> [by YYYY-MM-DD HH:MM]
   complete task <number>            Mark a task complete
   delete task <number>              Delete a task
   open <website>                    Open a website in your browser
@@ -143,6 +144,18 @@ class VirtualAssistant:
         elif lower in {"tasks", "list tasks"}:
             tasks = self.tasks.list()
             self.respond("\n".join(self._format_task(i, task) for i, task in enumerate(tasks, 1)) if tasks else "Your task list is empty.")
+        elif match := re.fullmatch(r"edit task (\d+) (.+)", command, re.IGNORECASE):
+            request = match.group(2)
+            title, parsed_due, parsed_priority = self._parse_task(request)
+            has_due = re.search(r"\s+by\s+", request, re.IGNORECASE) is not None
+            has_priority = re.match(r"(?:high|medium|low) priority\s+", request, re.IGNORECASE) is not None
+            if has_due and not parsed_due:
+                self.respond("Use a due date like 2026-10-15 17:00.")
+                return True
+            due_at = parsed_due if has_due else None
+            priority = parsed_priority if has_priority else None
+            task = self.tasks.update(int(match.group(1)), title, due_at, priority)
+            self.respond(f"Updated task: {task.title}." if task else "That task number does not exist or the title is empty.")
         elif match := re.fullmatch(r"complete task (\d+)", lower):
             task = self.tasks.complete(int(match.group(1)))
             self.respond(f"Completed: {task.title}" if task else "That task number does not exist.")
